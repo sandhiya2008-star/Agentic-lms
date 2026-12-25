@@ -43,3 +43,20 @@ app.include_router(progress.router)
 @app.get("/api/health")
 def health():
     return {"status": "ok", "ai": "configured" if settings.gemini_api_key else "not-configured"}
+
+
+from pathlib import Path
+from fastapi import HTTPException
+from fastapi.responses import FileResponse
+
+DIST = Path(__file__).resolve().parents[2] / "dist"
+
+
+@app.get("/{path:path}")
+def frontend(path: str):
+    if path.startswith("api/"):
+        raise HTTPException(status_code=404)
+    file = (DIST / path).resolve()
+    if file.is_file() and file.is_relative_to(DIST):
+        return FileResponse(file)
+    return FileResponse(DIST / "index.html")
