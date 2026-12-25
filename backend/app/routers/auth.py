@@ -47,7 +47,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         name=payload.name.strip(),
         email=payload.email.lower(),
         password_hash=hash_password(payload.password),
-        role=payload.role,
+        role="student",
     )
     db.add(user)
     db.flush()
